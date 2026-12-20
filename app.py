@@ -174,6 +174,46 @@ def create_app(config=None, *, collection=None):
             return redirect(url_for("register"))
         return render_template("success.html", workshop=workshop)
 
+    @app.get("/todo")
+    def todo():
+        return render_template("todo.html", error=None)
+
+    @app.post("/submittodoitem")
+    def submit_todo_item():
+        payload = request.get_json(silent=True) if request.is_json else request.form
+        if not isinstance(payload, (dict,)) and not hasattr(payload, "get"):
+            return jsonify(error="Invalid request."), 400
+        item_name = payload.get("itemName", "")
+        description = payload.get("itemDescription", "")
+        def error(message, code):
+            if request.is_json:
+                return jsonify(error=message), code
+            return render_template("todo.html", error=message), code
+        if not isinstance(item_name, str) or not isinstance(description, str):
+            return error("Enter valid item details.", 400)
+        item_name, description = item_name.strip(), description.strip()
+        if not item_name or not description or len(item_name)>120 or len(description)>1000:
+            return error("Enter a name and description within the allowed lengths.", 400)
+
+        record = {"itemName": item_name, "itemDescription": description,
+                  "createdAt": datetime.now(timezone.utc)}
+        for field in ("itemId", "itemUuid", "itemHash"):
+            value = payload.get(field, "")
+            if not isinstance(value, str) or len(value) > 128:
+                return error("Invalid optional item field.", 400)
+            if value.strip():
+                record[field] = value.strip()
+        try:
+            if not app.config["MONGODB_URI"] and collection is None:
+                raise ValueError("Database not configured")
+            target = mongo_client(app.config["MONGODB_URI"])[app.config["MONGODB_DATABASE"]]["todo_items"] if collection is None else collection
+            result = target.insert_one(record)
+            if not result.acknowledged:
+                return error("Database did not confirm the save.", 503)
+        except (PyMongoError, TypeError, ValueError):
+            return error("Could not save item. Check the database connection.", 503)
+        return jsonify(message="Item submitted successfully", id=str(result.inserted_id)), 201
+
     return app
 
 
