@@ -1,0 +1,4 @@
+Flask==3.1.3
+pymongo==4.20.3
+dnspython==2.9.2
+python-dotenv==1.2.4

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Workshop registration{% endblock %} | Stackroom</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('register') }}">
+      <svg viewBox="0 0 38 38" width="36" height="36" aria-hidden="true">
+        <rect width="38" height="38" rx="11" fill="#5643db"/>
+        <path d="M8 15 19 9l11 6-11 6z" fill="white"/>
+        <path d="m9 20 10 5 10-5M9 25l10 5 10-5" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/>
+      </svg>
+      Stackroom
+    </a>
+    <a class="api" href="{{ url_for('api') }}">
+      <span aria-hidden="true">{ }</span> View JSON
+    </a>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
