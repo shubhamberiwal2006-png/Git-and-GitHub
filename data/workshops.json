@@ -1,0 +1,5 @@
+[
+  {"id": "linux", "title": "Linux Basics", "minutes": 45},
+  {"id": "python", "title": "Python & Bash", "minutes": 60},
+  {"id": "flask", "title": "Flask & MongoDB", "minutes": 75}
+]

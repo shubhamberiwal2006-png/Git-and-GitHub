@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="intro">
+    <p class="eyebrow">DevOps workshops</p>
+    <h1>Join a workshop</h1>
+    <p>Choose a hands-on session and enter your details to register.</p>
+  </div>
+  <form method="post" action="{{ url_for('register') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+    <fieldset>
+      <legend>Choose a session</legend>
+      {% for item in workshops %}
+        <label class="option">
+          <input type="radio" name="workshop" value="{{ item.id }}" required
+                 {% if item.id == values.workshop %}checked{% endif %}>
+          <span class="tile tile-{{ item.id }}" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+              {% if item.id == "linux" %}
+                <path d="m4 6 6 6-6 6m9 0h7"/>
+              {% elif item.id == "python" %}
+                <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+              {% else %}
+                <ellipse cx="12" cy="5.5" rx="8" ry="3.3"/><path d="M4 5.5v13c0 4.4 16 4.4 16 0v-13M4 12c0 4.4 16 4.4 16 0"/>
+              {% endif %}
+            </svg>
+          </span>
+          <span class="details"><strong>{{ item.title }}</strong><small>{{ item.minutes }} minutes</small></span>
+        </label>
+      {% endfor %}
+    </fieldset>
+    <section class="signup" aria-labelledby="details">
+      <h2 id="details">Your details</h2>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" placeholder="Enter your name" minlength="2" maxlength="80"
+             value="{{ values.name }}" autocomplete="name" required>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" placeholder="name@example.com" maxlength="254"
+             value="{{ values.email }}" autocomplete="email" required>
+      <button type="submit" {% if not workshops %}disabled{% endif %}>
+        Register for workshop <span aria-hidden="true">→</span>
+      </button>
+    </section>
+  </form>
+{% endblock %}
