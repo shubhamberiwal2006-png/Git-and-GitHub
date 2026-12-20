@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}To-Do List{% endblock %}
+{% block content %}
+<section class="signup todo">
+  <h1>Add a to-do item</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form action="/submittodoitem" method="post">
+    <label for="itemName">Item Name</label>
+    <input id="itemName" name="itemName" required maxlength="120">
+    <label for="itemDescription">Item Description</label>
+    <input id="itemDescription" name="itemDescription" required maxlength="1000">
+    <button type="submit">Save item</button>
+  </form>
+  <p><a href="/">Back to workshops</a></p>
+</section>
+{% endblock %}
